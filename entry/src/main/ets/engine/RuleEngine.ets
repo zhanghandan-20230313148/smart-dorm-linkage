@@ -58,6 +58,26 @@ export class RuleEngine {
   }
 
   /**
+   * 把一条条件拼成可读文字，带上当时的实际环境值，例如“温度 29 > 28”。
+   */
+  static conditionText(c: RuleCondition, env: EnvState): string {
+    let current: number | undefined;
+    let label: string;
+    if (c.envKey === 'temperature') {
+      current = env.temperature;
+      label = '温度';
+    } else if (c.envKey === 'humidity') {
+      current = env.humidity;
+      label = '湿度';
+    } else {
+      current = env.light;
+      label = '光照';
+    }
+    const cur: string = current === undefined ? '—' : String(current);
+    return `${label} ${cur} ${c.operator} ${c.threshold}`;
+  }
+
+  /**
    * 校验规则是否合法。
    * 阈值为空、不是数字、条件列表为空时返回不通过。
    */
@@ -94,11 +114,13 @@ export class RuleEngine {
     const logs: RuleLog[] = [];
     const actions: RuleAction[] = [];
     const lastOnDevice: Map<string, LastAction> = new Map();
+    let step: number = 0;
 
     const sorted: Rule[] = [...rules].sort((a: Rule, b: Rule) => a.priority - b.priority);
 
     for (const rule of sorted) {
       const time = new Date().toISOString();
+      const summary: string = rule.conditions.map((c: RuleCondition) => RuleEngine.conditionText(c, env)).join('、');
 
       if (!rule.enabled) {
         logs.push({ time, ruleId: rule.id, ruleName: rule.name, result: 'skipped', detail: '规则已停用' });
@@ -113,7 +135,7 @@ export class RuleEngine {
 
       const matched: boolean = rule.conditions.every((c: RuleCondition) => RuleEngine.matches(c, env));
       if (!matched) {
-        logs.push({ time, ruleId: rule.id, ruleName: rule.name, result: 'skipped', detail: '条件未全部满足' });
+        logs.push({ time, ruleId: rule.id, ruleName: rule.name, result: 'skipped', detail: `条件未全部满足（${summary}）` });
         continue;
       }
 
@@ -137,13 +159,14 @@ export class RuleEngine {
         }
 
         actions.push(act);
+        step += 1;
         const logIndex: number = logs.length;
         logs.push({
           time,
           ruleId: rule.id,
           ruleName: rule.name,
           result: 'triggered',
-          detail: `对 ${device.name} 执行档位 ${act.targetLevel}`
+          detail: `第 ${step} 步：条件满足（${summary}）；对 ${device.name} 执行档位 ${act.targetLevel}`
         });
         lastOnDevice.set(act.deviceId, { ruleId: rule.id, ruleName: rule.name, logIndex });
       }
