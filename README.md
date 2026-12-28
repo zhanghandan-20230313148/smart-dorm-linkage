@@ -34,12 +34,12 @@ SmartDormLinkage/
 ├─ AppScope/                      # 应用全局配置
 ├─ entry/
 │  └─ src/main/ets/
-│     ├─ model/                   # 设备、环境、规则、动作、日志数据模型
-│     ├─ engine/                 # 规则引擎：条件判定、优先级、冲突覆盖
-│     ├─ store/                  # Preferences 本地存储与恢复
-│     ├─ components/              # 设备卡片、环境滑块、规则卡片、日志面板
-│     └─ pages/                  # Index 主页
+│     ├─ model/                   # 设备、环境、规则、条件、动作、日志数据模型
+│     ├─ engine/                  # 规则引擎：条件判定、优先级排序、冲突覆盖
+│     ├─ store/                   # Preferences 本地存储与恢复
+│     └─ pages/                  # Index 主页（滑块、场景、卡片、日志列表）
 ├─ entry/src/test/                # 本地单元测试
+├─ entry/src/ohosTest/            # 设备端单元测试（T1-T6）
 ├─ 软件需求说明书.md
 └─ README.md
 ```
@@ -53,13 +53,13 @@ SmartDormLinkage/
 
 ## 测试方法
 
-1. 在 DevEco Studio 中打开 `entry/src/test/` 下的测试文件。
-2. 运行 hypium 本地单元测试。
-3. 测试覆盖：正常触发、阈值边界、非法规则输入、设备编号不存在等情况。
+1. 测试代码位于 `entry/src/ohosTest/ets/test/RuleEngine.test.ets`（设备端）和 `entry/src/test/LocalUnit.test.ets`（本地）。
+2. 在 DevEco Studio 中运行 hypium 单元测试，或通过 `aa test` 在模拟器上执行。
+3. 六条用例覆盖：正常触发、场景载入、阈值边界（温度 28、光照 200）、非法阈值、设备编号不存在。
 
 ## 运行截图
 
-> 开发完成后补充：主页设备与环境、规则列表、运行日志、重启恢复、测试通过结果等截图。
+报告与上交材料的「截图集」文件夹中留有运行证据：默认基线启动、深夜场景联动开灯、高温高湿偏暗联动结果、规则列表与覆盖日志、触发/跳过/覆盖日志、重启后状态保留，以及六条单元测试的执行日志。
 
 ## 作者
 
